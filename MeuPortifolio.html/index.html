@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfólio</title>
+  <meta name="description" content="Portfólio com fundo animado de raios e trovões."/>
+
+  <style>
+    :root{
+      --bg:#0b0b0b;
+      --panel:#0f0f10;
+      --muted:#9aa0a6;
+      --accent:#e6e6e6;
+      --glass: rgba(255,255,255,0.03);
+      --glass-strong: rgba(255,255,255,0.06);
+      --shadow: 0 6px 30px rgba(0,0,0,0.6);
+      --radius: 16px;
+      --mono: 'SFMono-Regular', Menlo, Monaco, 'Roboto Mono', monospace;
+      --ui-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue";
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{
+      background:var(--bg);
+      color:var(--accent);
+      font-family:var(--ui-sans);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow:hidden;
+    }
+
+
+    #lightning-canvas{
+      position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;
+    }
+ 
+    .flash{
+      pointer-events:none;position:fixed;inset:0;z-index:1;mix-blend-mode:screen;opacity:0;transition:opacity 200ms ease-out; background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    }
+
+    .wrap{
+      position:relative;z-index:2;display:grid;grid-template-columns:360px 1fr;gap:28px;height:100vh;padding:36px 48px;align-items:start;}
+
+   
+    .sidebar{
+      height:calc(100vh - 72px);overflow:auto;padding:28px;background:linear-gradient(180deg,var(--glass-strong), rgba(255,255,255,0.02));border-radius:var(--radius);backdrop-filter: blur(8px);box-shadow:var(--shadow);
+    }
+    .brand{
+      display:flex;gap:14px;align-items:center;margin-bottom:20px
+    }
+
+    .fundo {
+    width:64px;height:64px;border-radius:12px;background:linear-gradient(145deg,#141416, #0b0b0b);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);letter-spacing:1px;font-size:20px;border:1px solid rgba(255,255,255,0.04)
+}
+    .name{font-size:18px;font-weight:700}
+    .role{font-size:13px;color:var(--muted);margin-top:2px}
+
+    .bio{margin-top:14px;color:var(--muted);line-height:1.5;font-size:13px}
+
+   
+    .socials{display:flex;gap:12px;margin-top:18px}
+    .socials a{display:inline-flex;padding:8px;border-radius:10px;background:rgba(255,255,255,0.02);text-decoration:none;color:var(--accent);font-size:13px;border:1px solid rgba(255,255,255,0.03)}
+
+  
+    .stats{display:flex;gap:12px;margin-top:18px}
+    .stat{flex:1;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));border:1px solid rgba(255,255,255,0.02);}
+    .stat strong{display:block;font-size:18px}
+    .stat small{color:var(--muted)}
+
+   
+    .actions{display:flex;gap:10px;margin-top:18px}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.06);cursor:pointer;font-weight:600;font-size:13px;color:var(--accent);
+      transition:transform .18s ease, background .18s ease;
+    }
+    .btn:hover{transform:translateY(-4px)}
+    .btn.primary{background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));border-color:rgba(255,255,255,0.08)}
+
+  
+    .main{
+      height:calc(100vh - 72px);overflow:auto;padding:28px;border-radius:var(--radius);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.02)
+    }
+
+    header.topbar{display:flex;align-items:center;justify-content:space-between}
+    header.topbar h1{font-size:28px;letter-spacing:-0.6px}
+    header.topbar nav{display:flex;gap:12px}
+    header.topbar nav a{padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:600}
+    header.topbar nav a.active{color:var(--accent)}
+
+    .section{margin-top:20px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:14px}
+    .card{padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
+    .card h3{font-size:16px}
+    .card p{font-size:13px;color:var(--muted);margin-top:8px}
+    .project-preview{height:140px;border-radius:8px;background:linear-gradient(180deg,#111,#080808);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+   
+    .skill{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+    .bar{height:10px;width:60%;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+    .bar>i{display:block;height:100%;background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));}
+
+   
+    form.contact{display:grid;gap:8px;margin-top:12px}
+    input,textarea{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:var(--accent);resize:none}
+    .f-row{display:flex;gap:8px}
+
+    footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+
+   
+    .sidebar::-webkit-scrollbar, .main::-webkit-scrollbar{width:8px}
+    .sidebar::-webkit-scrollbar-thumb, .main::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.03);border-radius:10px}
+
+   
+    @media (max-width:900px){
+      .wrap{grid-template-columns:1fr;grid-auto-rows:auto;padding:18px;gap:14px;overflow:auto}
+      .sidebar{height:auto}
+      .main{height:auto}
+    }
+
+   
+    .pulse{animation:pulse 3s infinite}
+    @keyframes pulse{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+
+   
+    .vignette{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%)}
+
+  </style>
+</head>
+<body>
+  <canvas id="lightning-canvas"></canvas>
+  <div class="flash" id="flash"></div>
+  <div id="app">
+    <div class="wrap">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="fundo"> <img src="download.jpeg" alt=""></div>
+          <div>
+            <div class="name">GUILHERME LIRA — DESENVOLVEDOR WEB</div>
+            <div class="role">UX · Front-end · Experiências Academicas</div>
+          </div>
+        </div>
+        <div class="bio">Eu sou Guilherme Lira, um desenvolvedor Full Stack com experiência em Front-End e Back-End. Tenho vivência prática com HTML, CSS, JavaScript e React como framework. Atualmente, estou cursando Tecnologia da Informação (T.I) na UFRN com a ênfase de Densenvolvimento web, o que me permite aprimorar meus conhecimentos e me manter atualizado com as tendências do mercado. Meu objetivo é desempenhar a função designada da melhor maneira possível, utilizando toda a minha capacidade e conhecimento para a satisfação do cliente e o desenvolvimento da empresa. Sou proativo, responsável e produtivo, e valorizo o trabalho em equipe e a boa comunicação.</div>
+
+        <div class="socials">
+          <a href="https://github.com/Guilherme-tec7" title="GitHub">GitHub</a>
+          <a href="https://www.linkedin.com/in/guilherme-lira-27b3a5338/" title="LinkedIn">LinkedIn</a>
+          <a href="https://www.instagram.com/guilhermeforli?igsh=MW93dnhucnk4bmcxMw%3D%3D&utm_source=qr" title="Instagram">Instagram</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><strong>6</strong><small>Projetos públicos</small></div>
+          <div class="stat"><strong>1+</strong><small>Anos experiência</small></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="download-resume">Baixar CV</button>
+          <button class="btn" id="contact-btn">Entrar em contato</button>
+        </div>
+
+        <div style="margin-top:20px">
+          <small style="color:var(--muted)">Skills</small>
+          <div class="skill"><span>HTML/CSS</span><div class="bar"><i style="width:92%"></i></div></div>
+          <div class="skill"><span>JavaScript</span><div class="bar"><i style="width:86%"></i></div></div>
+          <div class="skill"><span>Design</span><div class="bar"><i style="width:78%"></i></div></div>
+        </div>
+
+        <footer style="margin-top:26px">© <span id="year"></span> ÉOLIRA </footer>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h1>Projetos De Exibição</h1>
+          <nav>
+            <a class="active" href="#projects">Projetos</a>
+            <a href="#about">Sobre</a>
+            <a href="#contact">Contato</a>
+          </nav>
+        </header>
+
+        <section id="projects" class="section">
+          <div class="cards">
+            <article class="card">
+              <div class="project-preview">Projeto 01</div>
+              <h3>Experiência Interativa — Meu Mundo Universo</h3>
+              <p>Um site completo sobre o universo e todo o sistema solar, com todos os planetas e suas histórias.</p>
+            </article>
+
+            <article class="card">
+              <div class="project-preview">Projeto 02</div>
+              <h3>Portal Corporativo</h3>
+              <p>Design escalável, performance e acessibilidade com foco em conversão.</p>
+            </article>
+
+            <article class="card">
+              <div class="project-preview">Projeto 03</div>
+              <h3>Micro-interações</h3>
+              <p>Sistema de micro-UX com animações suaves e feedback sonoro opcional.</p>
+            </article>
+
+          </div>
+        </section>
+
+        <section id="about" class="section">
+          <div class="card">
+            <h3>Sobre mim</h3>
+            <p>Sou apaixonado por transformar ideias em produtos digitais bonitos e com excelente experiência de uso. Acredito no poder do detalhe: tipografia, espaço e ritmo são tão importantes quanto o código limpo.</p>
+            <div style="display:flex;gap:12px;margin-top:12px">
+              <div style="flex:1">
+                <small style="color:var(--muted)">Contatos</small>
+                <div style="margin-top:6px">email: <strong>gui0898306@gmail.com</strong></div>
+              </div>
+              <div style="flex:1">
+                <small style="color:var(--muted)">Localização</small>
+                <div style="margin-top:6px">Brasil — Disponível para trabalhos remotos</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" class="section">
+          <div class="card">
+            <h3>Entre em contato</h3>
+            <form class="contact" onsubmit="handleContact(event)">
+              <div class="f-row">
+                <input name="name" placeholder="Seu nome" required />
+                <input name="email" placeholder="Seu email" required />
+              </div>
+              <textarea name="message" rows="5" placeholder="Mensagem..." required></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn primary" type="submit">Enviar</button>
+                <button class="btn" type="button" onclick="copyEmail()">Copiar email</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <div class="vignette"></div>
+  </div>
+
+  <script>
+    
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+  
+    function handleContact(e){
+      e.preventDefault();
+      const f = e.target;
+      const data = {name:f.name.value,email:f.email.value,message:f.message.value};
+      alert('Mensagem simulada enviada — ver console.');
+      console.log('Contato (demo):',data);
+      f.reset();
+    }
+    function copyEmail(){ navigator.clipboard.writeText('seu@email.com'); alert('Email copiado para a área de transferência'); }
+
+    
+    document.getElementById('download-resume').addEventListener('click',()=>{
+      const blob = new Blob([`RCB — CV\n\nResumo:\nDesigner & Developer...`],{type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='RCB-CV.txt'; a.click(); URL.revokeObjectURL(url);
+    });
+
+   
+    const canvas = document.getElementById('lightning-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+    addEventListener('resize',resize); resize();
+
+    
+    class Bolt{
+      constructor(x,y,tx,ty,life=24){
+        this.x=x;this.y=y;this.tx=tx;this.ty=ty;this.segments=[];this.life=life;this.alpha=1;this.createSegments();
+      }
+      createSegments(){
+        const dx=this.tx-this.x, dy=this.ty-this.y; const dist=Math.hypot(dx,dy);
+        const segs=Math.max(6,Math.floor(dist/30));
+        let px=this.x, py=this.y;
+        for(let i=1;i<=segs;i++){
+          const t=i/segs;
+          const nx = this.x + dx*t + (Math.random()-0.5)*dist*0.12;
+          const ny = this.y + dy*t + (Math.random()-0.5)*dist*0.12;
+          this.segments.push({x:nx,y:ny});
+        }
+      }
+      draw(ctx){
+        ctx.save();
+        ctx.globalCompositeOperation='lighter';
+        ctx.lineWidth = 1.2 + Math.random()*2.2;
+        for(let pass=0;pass<2;pass++){
+          ctx.beginPath();
+          ctx.strokeStyle = pass===0?`rgba(255,255,255,${0.18*this.alpha})`:`rgba(255,255,255,${0.06*this.alpha})`;
+          ctx.moveTo(this.x,this.y);
+          for(const s of this.segments) ctx.lineTo(s.x + (Math.random()-0.5)*4, s.y + (Math.random()-0.5)*4);
+          ctx.lineTo(this.tx,this.ty);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      step(){ this.life--; this.alpha = Math.max(0, this.life/24); }
+    }
+
+    let bolts = [];
+    let lastStrike = 0;
+
+    function spawnStrike(){
+      const sx = Math.random()*canvas.width;
+      const tx = Math.random()*canvas.width;
+      const ty = canvas.height * (0.25 + Math.random()*0.6);
+      bolts.push(new Bolt(sx,-10,tx,ty, 18 + Math.floor(Math.random()*20)));
+
+      
+      const flash = document.getElementById('flash');
+      flash.style.opacity = (0.25 + Math.random()*0.6).toString();
+      setTimeout(()=>{ flash.style.opacity = 0 }, 180 + Math.random()*420);
+
+     
+      const dist = Math.hypot(tx - (canvas.width/2), ty - (canvas.height/2));
+      const delay = Math.min(2500, 200 + (dist / canvas.width) * 2200);
+      playThunder(delay);
+    }
+
+    function playThunder(delay){
+    
+      setTimeout(()=>{
+        try{
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const duration = 2.0 + Math.random()*2.5;
+          const o = ac.createBufferSource();
+       
+          const buf = ac.createBuffer(1, ac.sampleRate * duration, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for(let i=0;i<data.length;i++){
+            data[i] = (Math.random()*2-1) * Math.exp(-i/(ac.sampleRate*duration*0.9));
+          }
+          o.buffer = buf;
+          const filt = ac.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 600;
+          const gain = ac.createGain(); gain.gain.value = 0.7;
+          o.connect(filt); filt.connect(gain); gain.connect(ac.destination);
+          o.start();
+          setTimeout(()=>{ gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.5); }, 50);
+          setTimeout(()=>{ try{ o.stop() }catch(e){}; ac.close(); }, (duration+0.2)*1000);
+        }catch(e){ console.warn('Audio failed',e); }
+      }, delay);
+    }
+
+ 
+    function loop(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+     
+      const g = ctx.createLinearGradient(0,0,0,canvas.height);
+      g.addColorStop(0,'rgba(16,16,16,0.28)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      
+      for(let i=bolts.length-1;i>=0;i--){
+        const b = bolts[i]; b.draw(ctx); b.step(); if(b.life<=0) bolts.splice(i,1);
+      }
+
+      
+      if(Math.random() < 0.015 || (Date.now()-lastStrike>6000 && Math.random()<0.12)){
+        spawnStrike(); lastStrike = Date.now();
+      }
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    
+    let bgEnabled = true; window.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='b'){ bgEnabled = !bgEnabled; canvas.style.display = bgEnabled? 'block':'none'; document.getElementById('flash').style.display = bgEnabled? 'block' : 'none'; alert('Background ' + (bgEnabled? 'ativado' : 'desativado')); } });
+
+
+    setTimeout(()=>spawnStrike(), 800);
+
+  </script>
+</body>
+</html>
